@@ -178,7 +178,12 @@ proc runFuzzer*(
     corpusDir = if corpusDir.len > 0: corpusDir
                 else: compiledExe & "-" & $fuzzer & "-corpus-" & $oid & "/"
 
+  os.removeFile(compiledExe)
   compileFuzzer(targetPath, fuzzer)
+  if not compiledExe.fileExists:
+    echo "Compiling " & targetPath & " for " & $fuzzer &
+      " did not produce " & compiledExe
+    return err()
 
   let
     outputDir = compiledExe & "-" & $fuzzer & "-results-" & $oid & "/"

@@ -52,3 +52,11 @@ suite "fuzzing engines":
       let inputPath = path / "bad_defect.txt"
       inputPath.writeFile "ABCD"
       check execCmd("\"" & compiledExe & "\" \"" & inputPath & "\"") != 0
+
+    test "Compile error reporting [" & $fuzzer & "]":
+      let corpusDir = path / "corpus"
+      targetPath.writeFile "undeclaredThing()\n"
+      check:
+        compiledExe.fileExists  # Compiled from the previous source
+        targetPath.runFuzzer(fuzzer, corpusDir, duration = 10).isErr
+        not corpusDir.dirExists  # It was not started
