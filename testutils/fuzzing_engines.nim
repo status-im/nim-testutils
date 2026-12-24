@@ -178,6 +178,11 @@ proc runFuzzer*(
     corpusDir = if corpusDir.len > 0: corpusDir
                 else: compiledExe & "-" & $fuzzer & "-corpus-" & $oid & "/"
 
+  let sourcePath = changeFileExt(targetPath, "nim")
+  if not sourcePath.fileExists:
+    echo "Cannot find " & sourcePath
+    return err()
+
   os.removeFile(compiledExe)
   compileFuzzer(targetPath, fuzzer)
   if not compiledExe.fileExists:

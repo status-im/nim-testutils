@@ -60,3 +60,10 @@ suite "fuzzing engines":
         compiledExe.fileExists  # Compiled from the previous source
         targetPath.runFuzzer(fuzzer, corpusDir, duration = 10).isErr
         not corpusDir.dirExists  # It was not started
+
+    test "Missing source reporting [" & $fuzzer & "]":
+      let otherPath = path / "other"
+      otherPath.writeFile "ABC"
+      check:
+        otherPath.runFuzzer(fuzzer, duration = 10).isErr
+        otherPath.fileExists  # It was not deleted
